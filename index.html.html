@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>삼차방정식 근의 공식 계산기</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            max-width: 850px;
+            width: 100%;
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        h1 { text-align: center; color: #1e293b; font-size: 26px; margin-bottom: 5px; }
+        h3 { color: #64748b; text-align: center; margin-top: 0; font-weight: normal; font-size: 15px; margin-bottom: 25px; }
+        
+        /* 설명 박스 스타일 */
+        .educational-info {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #334155;
+        }
+        .educational-info h5 { margin: 0 0 8px 0; font-size: 16px; color: #1e293b; }
+        
+        /* 복소평면 설명 레이아웃 변경 */
+        .complex-plane-expl {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        .complex-plane-text {
+            flex: 1;
+        }
+        .complex-plane-svg {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .formula {
+            background-color: #f1f5f9;
+            padding: 15px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            color: #2563eb;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid #e2e8f0;
+        }
+        .input-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .input-box {
+            flex: 1;
+            text-align: center;
+        }
+        .input-box label { display: block; margin-bottom: 8px; font-weight: bold; color: #475569; font-size: 14px; }
+        .input-box input {
+            width: 80%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            text-align: center;
+            color: #334155;
+        }
+        .input-box input:focus { outline: none; border-color: #2563eb; background-color: #f8fafc; }
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        button:hover { background-color: #1d4ed8; }
+        
+        .result-section {
+            margin-top: 35px;
+            padding-top: 25px;
+            border-top: 2px solid #f1f5f9;
+        }
+        h4 { color: #1e293b; margin: 0 0 15px 0; font-size: 19px; border-left: 4px solid #2563eb; padding-left: 10px; }
+        .result-box {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .real-root { background-color: #f0fdf4; color: #166534; border-left: 5px solid #22c55e; }
+        .complex-root { background-color: #fefce8; color: #854d0e; border-left: 5px solid #eab308; }
+        
+        /* 그래프 레이아웃 (가로 정렬) */
+        .visualization-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 25px;
+        }
+        .graph-box {
+            flex: 1;
+            background-color: #f8fafc;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+        .graph-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 10px;
+        }
+        canvas {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🧮 삼차방정식 근의 공식 계산기</h1>
+    <h3>삼차방정식의 근을 근의 공식으로 계산하고, 허근을 복소평면에서 시각적으로 확인해 보세요!</h3>
+    
+    <div class="educational-info">
+        <h5>💡 삼차방정식의 근의 공식 (카르다노의 공식)</h5>
+        <p>일반적인 삼차방정식 x³ + ax² + bx + c = 0 (a ≠ 0)의 해법은 카르다노의 공식으로 알려져 있다. x³ + ax² + bx + c = 0 (a ≠ 0)은 변수 변환을 사용하면 x³ + px + q = 0과 같은 형태의 삼차방정식으로 바꿀 수 있다. 기하학적 원리를 사용하여 대수적으로 얻은 다음의 공식을 카르다노의 공식이라고 한다.</p>
+        <p style="text-align: center; font-weight: bold; font-size: 15px; color: #1e3a8a; background: #e0f2fe; padding: 10px; border-radius: 8px;">
+            x = ³√(-q/2 + √((q/2)² + (p/3)³)) + ³√(-q/2 - √((q/2)² + (p/3)³))
+        </p>
+        
+        <div class="complex-plane-expl">
+            <div class="complex-plane-text">
+                <h5>💡 복소평면이란?</h5>
+                <p>두 실수로 이루어진 복소수는 평면 위의 한 점으로 표현할 수 있는데, 이 평면을 복소평면이라고 한다. 복소수 a+bi는 좌표평면의 한 점 (a,b)에 대응시킬 수 있다. 이때, 좌표평면의 x축과 y축을 복소평면에서는 각각 실수축과 허수축이라고 한다.</p>
+            </div>
+            <div class="complex-plane-svg">
+                <svg width="180" height="180" viewBox="0 0 200 200">
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                        </marker>
+                        <marker id="blue-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+                        </marker>
+                    </defs>
+                    <line x1="25" y1="170" x2="185" y2="170" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+                    <line x1="25" y1="170" x2="25" y2="15" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+                    
+                    <line x1="140" y1="170" x2="140" y2="55" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+                    <line x1="25" y1="55" x2="140" y2="55" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+                    
+                    <line x1="25" y1="170" x2="135" y2="59" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blue-arrow)"/>
+                    <circle cx="140" cy="55" r="4.5" fill="#2563eb"/>
+                    
+                    <text x="185" y="160" font-size="11" font-weight="bold" fill="#475569" text-anchor="end">실수축</text>
+                    <text x="35" y="15" font-size="11" font-weight="bold" fill="#475569">허수축</text>
+                    <text x="140" y="185" font-size="12" fill="#475569" text-anchor="middle">a</text>
+                    <text x="12" y="59" font-size="12" fill="#475569">b</text>
+                    <text x="12" y="182" font-size="12" fill="#475569">0</text>
+                    <text x="148" y="47" font-size="13" font-weight="bold" fill="#2563eb">a + bi</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="formula">ax³ + bx² + cx + d = 0</div>
+    
+    <div class="input-group">
+        <div class="input-box"><label>a (≠0)</label><input type="number" id="inputA" value="1" step="any"></div>
+        <div class="input-box"><label>b</label><input type="number" id="inputB" value="-2" step="any"></div>
+        <div class="input-box"><label>c</label><input type="number" id="inputC" value="1" step="any"></div>
+        <div class="input-box"><label>d</label><input type="number" id="inputD" value="-2" step="any"></div>
+    </div>
+    
+    <button onclick="calculateCubic()">근의 공식으로 해 구하기 🚀</button>
+    
+    <div class="result-section" id="resultSection" style="display:none;">
+        <h4>📊 근의 공식 계산 결과</h4>
+        <div id="rootsOutput"></div>
+        
+        <div class="visualization-container">
+            <div class="graph-box">
+                <div class="graph-title">📈 삼차방정식의 그래프 (실수 범위)</div>
+                <canvas id="realGraph" width="360" height="360"></canvas>
+            </div>
+            <div class="graph-box">
+                <div class="graph-title">🎨 허근의 복소평면 시각화</div>
+                <canvas id="complexPlane" width="360" height="360"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let globalRoots = [];
+
+// 복소수 기본 연산 선언 (카르다노 공식 적용 전용)
+const C = {
+    add: (z1, z2) => ({ r: z1.r + z2.r, i: z1.i + z2.i }),
+    sub: (z1, z2) => ({ r: z1.r - z2.r, i: z1.i - z2.i }),
+    mul: (z1, z2) => ({ r: z1.r * z2.r - z1.i * z2.i, i: z1.r * z2.i + z1.i * z2.r }),
+    mulReal: (z, k) => ({ r: z.r * k, i: z.i * k }),
+    sqrt: (z) => {
+        const r = Math.sqrt((z.r + Math.sqrt(z.r * z.r + z.i * z.i)) / 2);
+        const i = Math.sign(z.i || 1) * Math.sqrt((-z.r + Math.sqrt(z.r * z.r + z.i * z.i)) / 2);
+        return { r, i };
+    },
+    cbrt: (z) => {
+        const r = Math.sqrt(z.r * z.r + z.i * z.i);
+        const theta = Math.atan2(z.i, z.r);
+        const rootR = Math.cbrt(r);
+        return { r: rootR * Math.cos(theta / 3), i: rootR * Math.sin(theta / 3) };
+    }
+};
+
+function calculateCubic() {
+    const a = parseFloat(document.getElementById('inputA').value);
+    const b = parseFloat(document.getElementById('inputB').value);
+    const c = parseFloat(document.getElementById('inputC').value);
+    const d = parseFloat(document.getElementById('inputD').value);
+    
+    if (a === 0) { alert("a는 0이 될 수 없습니다."); return; }
+
+    // 카르다노 공식을 활용한 해 도출
+    const p = (3 * a * c - b * b) / (3 * a * a);
+    const q = (2 * b * b * b - 9 * a * b * c + 27 * a * a * d) / (27 * a * a * a);
+    const del = (q * q / 4) + (p * p * p / 27);
+    
+    let u, v;
+    if (del >= 0) {
+        const sqrtDel = Math.sqrt(del);
+        u = C.cbrt({ r: -q / 2 + sqrtDel, i: 0 });
+        v = C.cbrt({ r: -q / 2 - sqrtDel, i: 0 });
+    } else {
+        const sqrtDelComplex = C.sqrt({ r: del, i: 0 });
+        u = C.cbrt(C.add({ r: -q / 2, i: 0 }, sqrtDelComplex));
+        v = C.cbrt(C.sub({ r: -q / 2, i: 0 }, sqrtDelComplex));
+    }
+
+    const omega1 = { r: -0.5, i: Math.sqrt(3) / 2 };
+    const omega2 = { r: -0.5, i: -Math.sqrt(3) / 2 };
+
+    const y1 = C.add(u, v);
+    const y2 = C.add(C.mul(u, omega1), C.mul(v, omega2));
+    const y3 = C.add(C.mul(u, omega2), C.mul(v, omega1));
+
+    const shift = b / (3 * a);
+    const r1 = { r: y1.r - shift, i: y1.i };
+    const r2 = { r: y2.r - shift, i: y2.i };
+    const r3 = { r: y3.r - shift, i: y3.i };
+
+    const clean = (z) => {
+        if (Math.abs(z.i) < 1e-6) z.i = 0;
+        if (Math.abs(z.r) < 1e-6) z.r = 0;
+        return z;
+    };
+
+    globalRoots = [clean(r1), clean(r2), clean(r3)];
+
+    // 결과 텍스트 영역 출력
+    let outputHtml = "";
+    globalRoots.forEach((root, idx) => {
+        const isReal = Math.abs(root.i) < 1e-6;
+        const className = isReal ? 'real-root' : 'complex-root';
+        const typeText = isReal ? '실근' : '허근';
+        
+        let rootStr = root.r.toFixed(4);
+        if (!isReal) {
+            rootStr += (root.i > 0 ? ' + ' : ' - ') + Math.abs(root.i).toFixed(4) + 'i';
+        }
+
+        outputHtml += `
+            <div class="result-box ${className}">
+                <div>🔹 <b>근 ${idx+1} (${typeText}):</b> x = ${rootStr}</div>
+            </div>`;
+    });
+
+    document.getElementById('rootsOutput').innerHTML = outputHtml;
+    document.getElementById('resultSection').style.display = "block";
+
+    // 그래프 및 복소평면 그리기 호출
+    drawRealGraph(a, b, c, d);
+    drawComplexPlane();
+}
+
+// 1. 삼차방정식의 그래프 그리기 (실수 범위)
+function drawRealGraph(a, b, c, d) {
+    const canvas = document.getElementById('realGraph');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w / 2;
+    const cy = h / 2;
+    const scaleX = 30;
+    const scaleY = 15;
+
+    // 축 그리기
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke(); // X축
+    ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke(); // Y축
+
+    ctx.font = '10px sans-serif';
+    ctx.fillStyle = '#64748b';
+    ctx.fillText('x축', w - 25, cy - 5);
+    ctx.fillText('y축', cx + 5, 15);
+
+    // 삼차함수 곡선 플로팅
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+
+    let first = true;
+    for (let pixelX = 0; pixelX < w; pixelX++) {
+        const x = (pixelX - cx) / scaleX;
+        const y = a * x*x*x + b * x*x + c * x + d;
+        const pixelY = cy - y * scaleY;
+
+        if (pixelY >= 0 && pixelY <= h) {
+            if (first) {
+                ctx.moveTo(pixelX, pixelY);
+                first = false;
+            } else {
+                ctx.lineTo(pixelX, pixelY);
+            }
+        }
+    }
+    ctx.stroke();
+
+    // 실근만 교점으로 마킹
+    globalRoots.forEach((root) => {
+        if (Math.abs(root.i) < 1e-6) {
+            const ptX = cx + root.r * scaleX;
+            ctx.beginPath();
+            ctx.arc(ptX, cy, 6, 0, 2 * Math.PI);
+            ctx.fillStyle = '#ef4444';
+            ctx.fill();
+        }
+    });
+}
+
+// 2. 허근의 복소평면 시각화
+function drawComplexPlane() {
+    const canvas = document.getElementById('complexPlane');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w / 2;
+    const cy = h / 2;
+    const scale = 40;
+
+    // 축선 및 격자
+    ctx.strokeStyle = '#f1f5f9';
+    ctx.lineWidth = 1;
+    for (let i = -4; i <= 4; i++) {
+        ctx.beginPath(); ctx.moveTo(cx + i * scale, 0); ctx.lineTo(cx + i * scale, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, cy + i * scale); ctx.lineTo(w, cy + i * scale); ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke(); // 실수축
+    ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke(); // 허수축
+
+    ctx.font = '10px sans-serif';
+    ctx.fillStyle = '#64748b';
+    ctx.fillText('실수축(Real)', w - 70, cy - 6);
+    ctx.fillText('허수축(Imag)', cx + 6, 15);
+
+    // 근 점 찍기 (대입 검증 팝업 완전 제거)
+    globalRoots.forEach((root, idx) => {
+        const ptX = cx + root.r * scale;
+        const ptY = cy - root.i * scale;
+
+        if (Math.abs(root.i) > 0) {
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(ptX, cy); ctx.lineTo(ptX, ptY); ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        ctx.beginPath();
+        ctx.arc(ptX, ptY, 7, 0, 2 * Math.PI);
+        ctx.fillStyle = Math.abs(root.i) < 1e-6 ? '#ef4444' : '#3b82f6';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(`근 ${idx+1}`, ptX + 10, ptY - 3);
+    });
+}
+</script>
+</body>
+</html>
